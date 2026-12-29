@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using OS_Hub.Core;
@@ -36,6 +37,7 @@ public partial class MainWindow : Window
         StateChanged += (_, _) => Housing.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
         DragLeave += (_, _) => ShowDrop(false);
         FindGame.Click += (_, _) => Try(PickGame);
+        Loaded += (_, _) => Centre();
         DragOver += OnDrag;
         Drop += OnDropped;
         _watch.Tick += (_, _) => ShowGame();
@@ -46,6 +48,28 @@ public partial class MainWindow : Window
         SetGame(Game.In(_settings.GameFolder) ?? Game.Find());
         Try(Refresh);
     }
+
+    /// <summary>
+    /// WPF centres with the main monitor's scale, so on a monitor with another scale the window opened partly off screen.
+    /// Placed again here in real pixels, once the window has its size on the monitor it opened on.
+    /// </summary>
+    void Centre()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        var area = System.Windows.Forms.Screen.FromHandle(handle).WorkingArea;
+        GetWindowRect(handle, out var now);
+        int width = Math.Min(now.Right - now.Left, area.Width), height = Math.Min(now.Bottom - now.Top, area.Height);
+        const uint keepOrderAndFocus = 0x0004 | 0x0010;
+        SetWindowPos(handle, IntPtr.Zero, area.Left + (area.Width - width) / 2, area.Top + (area.Height - height) / 2, width, height, keepOrderAndFocus);
+    }
+
+    struct Rect { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll")]
+    static extern bool GetWindowRect(IntPtr window, out Rect rect);
+
+    [DllImport("user32.dll")]
+    static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
 
     void SetGame(Game? game)
     {
