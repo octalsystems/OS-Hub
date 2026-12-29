@@ -1,5 +1,8 @@
 # [OS] Hub
 
+> [!NOTE]
+> **AI-GENERATED.** The majority contents of this plugin/mod/etc were made by means of generative AI.
+
 A small Windows app that starts Space Engineers 2 with the plugins you switch on. Made for the Octal Systems
 plugins, and works with anyone else's.
 
