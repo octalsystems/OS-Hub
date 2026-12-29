@@ -59,6 +59,30 @@
       </Style.Triggers>
     </Style>
 
+    <Style x:Key="LinkKey" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource White}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="18,0,0,0"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <!-- The transparent fill makes the gaps between letters clickable too. -->
+            <Border x:Name="Rule" Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="0,3,0,2">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Rule" Property="BorderBrush" Value="{StaticResource Mint}"/>
+                <Setter Property="Foreground" Value="{StaticResource Mint}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style x:Key="WindowKey" TargetType="Button">
       <Setter Property="Width" Value="40"/>
       <Setter Property="Height" Value="30"/>

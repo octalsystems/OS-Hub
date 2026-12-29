@@ -43,7 +43,7 @@
   </Window.Resources>
 
   <Border x:Name="Frame" BorderBrush="{StaticResource Line}" BorderThickness="1">
-    <DockPanel Margin="14,0,14,14">
+    <DockPanel Margin="14,0,14,0">
       <DockPanel DockPanel.Dock="Top" Height="46">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,-8,0">
           <Button x:Name="Minimize" Style="{StaticResource WindowKey}" AutomationProperties.Name="Minimize">
@@ -56,7 +56,26 @@
             <Path Data="M1,1 L9,9 M9,1 L1,9" Stroke="{StaticResource White}" StrokeThickness="1.5" Width="10" Height="10"/>
           </Button>
         </StackPanel>
-        <TextBlock Text="OS_HUB" FontSize="22" VerticalAlignment="Center"/>
+        <StackPanel Orientation="Horizontal">
+          <!-- The same octagon as the app's icon. -->
+          <Path Data="M7,1.5 H15 L20.5,7 V15 L15,20.5 H7 L1.5,15 V7 Z" Stroke="{StaticResource Yellow}" StrokeThickness="4.5"
+                Width="23" Height="23" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          <TextBlock Text="OS_HUB" FontSize="22" VerticalAlignment="Center"/>
+        </StackPanel>
+      </DockPanel>
+
+      <DockPanel DockPanel.Dock="Bottom" Height="42">
+        <ItemsControl x:Name="LinkBar" DockPanel.Dock="Right" Focusable="False" VerticalAlignment="Center">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Style="{StaticResource LinkKey}" Content="{Binding Text}" ToolTip="{Binding Url}" Click="OnLink"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock x:Name="About" FontSize="12" Foreground="{StaticResource Dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
 
         <Grid>

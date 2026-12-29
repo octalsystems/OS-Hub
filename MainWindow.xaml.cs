@@ -38,6 +38,8 @@ public partial class MainWindow : Window
         DragLeave += (_, _) => ShowDrop(false);
         FindGame.Click += (_, _) => Try(PickGame);
         Loaded += (_, _) => Centre();
+        LinkBar.ItemsSource = Links.All;
+        About.Text = $"Octal Systems  {typeof(MainWindow).Assembly.GetName().Version.ToString(3)}  /  Not affiliated with Keen Software House";
         DragOver += OnDrag;
         Drop += OnDropped;
         _watch.Tick += (_, _) => ShowGame();
@@ -198,6 +200,9 @@ public partial class MainWindow : Window
         var names = string.Join(", ", found.Select(f => f.Id));
         Say($"Added {names}. Switch it on to load it.", "Mint");
     }
+
+    void OnLink(object sender, RoutedEventArgs e) => Try(() =>
+        Process.Start(new ProcessStartInfo(((Link)((FrameworkElement)sender).DataContext).Url) { UseShellExecute = true })?.Dispose());
 
     void ShowFolder()
     {
