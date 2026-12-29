@@ -1,0 +1,76 @@
+<Window x:Class="OS_Hub.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OS Hub" Width="780" Height="680" MinWidth="620" MinHeight="460"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        Background="{StaticResource Ink}" Foreground="{StaticResource Bone}"
+        FontFamily="Segoe UI" FontSize="14" AllowDrop="True">
+  <Window.Resources>
+    <DataTemplate x:Key="PluginRow">
+      <CheckBox Style="{StaticResource Row}" IsChecked="{Binding IsOn}" IsEnabled="{Binding CanLoad}"
+                AutomationProperties.Name="{Binding Plugin.Name}">
+        <StackPanel>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Plugin.Version}" FontFamily="{StaticResource Mono}" FontSize="12"
+                       Foreground="{StaticResource Mid}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            <TextBlock TextTrimming="CharacterEllipsis">
+              <Run Text="{Binding Plugin.Name, Mode=OneWay}" FontFamily="{StaticResource Label}" FontSize="16"/>
+              <Run Text="{Binding By, Mode=OneWay}" FontSize="12" Foreground="{StaticResource Mid}"/>
+            </TextBlock>
+          </DockPanel>
+          <TextBlock Text="{Binding Plugin.Description}" Visibility="{Binding HasDescription}" TextWrapping="Wrap"
+                     FontSize="13" Foreground="{StaticResource Mid}" Margin="0,4,0,0"/>
+          <TextBlock Text="{Binding Plugin.Keys}" Visibility="{Binding HasKeys}" TextWrapping="Wrap"
+                     FontFamily="{StaticResource Mono}" FontSize="12" Foreground="{StaticResource Moss}" Margin="0,6,0,0"/>
+          <TextBlock Text="{Binding Plugin.Problem}" Visibility="{Binding HasProblem}" TextWrapping="Wrap"
+                     FontSize="13" Foreground="{StaticResource Rust}" Margin="0,4,0,0"/>
+        </StackPanel>
+      </CheckBox>
+    </DataTemplate>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource Label}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="{StaticResource Mid}"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+  </Window.Resources>
+
+  <DockPanel Margin="28,22,28,24">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+      <StackPanel DockPanel.Dock="Right" VerticalAlignment="Bottom">
+        <TextBlock x:Name="GameLine" HorizontalAlignment="Right" FontFamily="{StaticResource Mono}" FontSize="12"/>
+        <Button x:Name="FindGame" Content="Find the game folder" Visibility="Collapsed" Margin="0,8,0,0"/>
+      </StackPanel>
+      <StackPanel>
+        <TextBlock Text="OS HUB" FontFamily="{StaticResource Label}" FontSize="32" LineHeight="34"/>
+        <TextBlock Text="Octal Systems plugins for Space Engineers 2" Foreground="{StaticResource Mid}" FontSize="13"/>
+      </StackPanel>
+    </DockPanel>
+    <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Amber}" Margin="0,0,0,20"/>
+
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+      <TextBlock x:Name="Status" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource Mid}" Margin="0,0,0,14" MinHeight="18"
+                 AutomationProperties.LiveSetting="Polite"/>
+      <DockPanel>
+        <Button x:Name="Launch" DockPanel.Dock="Right" Background="{StaticResource Amber}" BorderBrush="{StaticResource Amber}"
+                Foreground="{StaticResource Ink}" FontSize="16" Padding="26,11" MinWidth="230"/>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="Add" Content="Add plugin" Margin="0,0,8,0"/>
+          <Button x:Name="OpenFolder" Content="Open folder" Margin="0,0,8,0" ToolTip="Open the plugins folder in Explorer"/>
+          <Button x:Name="More" Content="More"/>
+        </StackPanel>
+      </DockPanel>
+    </StackPanel>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel Margin="0,0,10,0">
+        <TextBlock Text="1  OCTAL SYSTEMS" Style="{StaticResource Heading}"/>
+        <ItemsControl x:Name="Ours" ItemTemplate="{StaticResource PluginRow}" Focusable="False"/>
+        <TextBlock x:Name="NoOurs" Text="None installed. Drop a plugin zip here." Foreground="{StaticResource Mid}" FontSize="13"/>
+        <TextBlock Text="2  OTHER PLUGINS" Style="{StaticResource Heading}" Margin="0,16,0,8"/>
+        <ItemsControl x:Name="Others" ItemTemplate="{StaticResource PluginRow}" Focusable="False"/>
+        <TextBlock x:Name="NoOthers" Text="None installed. Drop a plugin's DLL, zip or folder here to add it." Foreground="{StaticResource Mid}" FontSize="13"/>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>
