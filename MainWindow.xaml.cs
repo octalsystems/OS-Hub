@@ -6,9 +6,8 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using OS_Hub.Core;
 
 namespace OS_Hub;
@@ -19,6 +18,8 @@ public partial class MainWindow : Window
     List<PluginRow> _rows = [];
     Game? _game;
     string _contents = "";
+    string _version = "-";
+    readonly DispatcherTimer _watch = new() { Interval = TimeSpan.FromSeconds(2) };
 
     public MainWindow()
     {
@@ -26,27 +27,31 @@ public partial class MainWindow : Window
         Launch.Click += (_, _) => Try(StartGame);
         Add.Click += (_, _) => Try(PickFile);
         OpenFolder.Click += (_, _) => Try(ShowFolder);
-        More.Click += (_, _) => ShowMore();
+        CopyOptions.Click += (_, _) => Try(CopyArguments);
+        ChangeFolder.Click += (_, _) => Try(PickPluginsFolder);
+        Minimize.Click += (_, _) => SystemCommands.MinimizeWindow(this);
+        Maximize.Click += (_, _) => { if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this); else SystemCommands.MaximizeWindow(this); };
+        Exit.Click += (_, _) => Close();
+        // A maximised window hangs over the screen edges by the width of the frame.
+        StateChanged += (_, _) => Housing.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
+        DragLeave += (_, _) => ShowDrop(false);
         FindGame.Click += (_, _) => Try(PickGame);
         DragOver += OnDrag;
         Drop += OnDropped;
+        _watch.Tick += (_, _) => ShowGame();
+        _watch.Start();
         // Plugins may have been added or removed in Explorer meanwhile. Rebuilding the rows only when that happened
         // keeps the click that brought the window forward from landing on a row that is being replaced.
         Activated += (_, _) => Try(() => { if (Contents() != _contents) Refresh(); });
-        _game = Game.In(_settings.GameFolder) ?? Game.Find();
+        SetGame(Game.In(_settings.GameFolder) ?? Game.Find());
         Try(Refresh);
     }
 
-    protected override void OnSourceInitialized(EventArgs e)
+    void SetGame(Game? game)
     {
-        base.OnSourceInitialized(e);
-        // Dark title bar. Older Windows 10 builds don't know the attribute and ignore it.
-        var on = 1;
-        DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20, ref on, sizeof(int));
+        _game = game;
+        _version = game?.Version ?? "-";
     }
-
-    [DllImport("dwmapi.dll")]
-    static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
 
     /// <summary>Changes whenever a plugin DLL or manifest is added, removed or replaced.</summary>
     string Contents()
@@ -68,12 +73,9 @@ public partial class MainWindow : Window
         Ours.ItemsSource = _rows.Where(r => r.Plugin.IsOurs).ToList();
         Others.ItemsSource = _rows.Where(r => !r.Plugin.IsOurs).ToList();
         NoOurs.Visibility = Ours.HasItems ? Visibility.Collapsed : Visibility.Visible;
-        NoOthers.Visibility = Others.HasItems ? Visibility.Collapsed : Visibility.Visible;
 
-        GameLine.Text = _game == null ? "Space Engineers 2 not found" : $"Space Engineers 2  {_game.Version}";
-        GameLine.Foreground = Brush(_game == null ? "Rust" : "Moss");
-        FindGame.Visibility = _game == null ? Visibility.Visible : Visibility.Collapsed;
-        Launch.IsEnabled = _game != null;
+        FolderPath.Text = folder;
+        ShowGame();
         ShowCount();
     }
 
@@ -84,15 +86,21 @@ public partial class MainWindow : Window
         _settings.Save();
     });
 
+    /// <summary>Also runs on a timer, so Launch comes back by itself when the game closes.</summary>
+    void ShowGame()
+    {
+        var running = _game != null && Game.IsRunning;
+        GameVersion.Text = _version;
+        GameState.Text = _game == null ? "Not found. Press Game folder." : running ? "Running" : "Ready";
+        Launch.IsEnabled = _game != null && !running;
+        Launch.Content = running ? "RUNNING" : "LAUNCH";
+    }
+
     void ShowCount()
     {
-        var on = _rows.Count(r => r.IsOn);
-        Launch.Content = on switch
-        {
-            0 => "Launch without plugins",
-            1 => "Launch with 1 plugin",
-            _ => $"Launch with {on} plugins",
-        };
+        var on = _rows.Where(r => r.IsOn).Select(r => r.Plugin.Name).ToList();
+        Count.Text = $"{on.Count} of {_rows.Count}";
+        Loading.ItemsSource = on.Count == 0 ? ["No plugins. The game starts as normal."] : on;
     }
 
     string Arguments() => Game.Arguments(_rows.Where(r => r.IsOn).Select(r => r.Plugin.Dll!));
@@ -100,14 +108,14 @@ public partial class MainWindow : Window
     void StartGame()
     {
         if (_game == null) return;
-        if (Game.IsRunning) { Say("Space Engineers 2 is already running. Close it first, then launch.", "Rust"); return; }
+        if (Game.IsRunning) { Say("Space Engineers 2 is already running. Close it first, then launch.", "Fault"); return; }
         Refresh();
         var arguments = Arguments();
         _game.Start(arguments);
         if (arguments.Contains(" "))
-            Say("Starting. A plugin's path has a space in it, which may stop plugins loading. If they don't appear, move the Hub to a folder without spaces.", "Rust");
+            Say("Starting. A plugin's path has a space in it, which may stop plugins loading. If they don't appear, move the Hub to a folder without spaces.", "Fault");
         else
-            Say(arguments == "" ? "Starting without plugins." : "Starting. Steam will ask about the launch options; choose to continue.", "Moss");
+            Say(arguments == "" ? "Starting without plugins." : "Starting. Steam will ask about the launch options; choose to continue.", "Teal");
     }
 
     void PickFile()
@@ -119,14 +127,24 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) == true) AddAll(dialog.FileNames);
     }
 
-    static void OnDrag(object sender, DragEventArgs e)
+    void OnDrag(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
+        var files = e.Data.GetDataPresent(DataFormats.FileDrop);
+        e.Effects = files ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
+        ShowDrop(files);
+    }
+
+    void ShowDrop(bool over)
+    {
+        DropTag.Background = Brush(over ? "White" : "Screen");
+        DropText.Foreground = Brush(over ? "Screen" : "White");
+        Map.Stroke = Brush(over ? "Teal" : "Line");
     }
 
     void OnDropped(object sender, DragEventArgs e)
     {
+        ShowDrop(false);
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
         // Explorer waits until the drop returns, so ask afterwards.
         Dispatcher.BeginInvoke(new Action(() => Try(() => AddAll(paths))));
@@ -136,7 +154,7 @@ public partial class MainWindow : Window
     {
         using var importer = new Importer();
         var found = paths.SelectMany(importer.Look).ToList();
-        if (found.Count == 0) { Say("No Space Engineers 2 plugin found in that.", "Rust"); return; }
+        if (found.Count == 0) { Say("No Space Engineers 2 plugin found in that.", "Fault"); return; }
 
         var folder = _settings.PluginsFolder;
         var lines = found.Select(f =>
@@ -154,7 +172,7 @@ public partial class MainWindow : Window
         foreach (var plugin in found) Importer.CopyIn(plugin, folder);
         Refresh();
         var names = string.Join(", ", found.Select(f => f.Id));
-        Say($"Added {names}. Tick it to load it.", "Moss");
+        Say($"Added {names}. Switch it on to load it.", "Teal");
     }
 
     void ShowFolder()
@@ -163,28 +181,12 @@ public partial class MainWindow : Window
         Process.Start(new ProcessStartInfo(_settings.PluginsFolder) { UseShellExecute = true })?.Dispose();
     }
 
-    void ShowMore()
-    {
-        var menu = new ContextMenu { PlacementTarget = More, Placement = System.Windows.Controls.Primitives.PlacementMode.Top };
-        menu.Items.Add(Item("Copy Steam launch options", CopyArguments));
-        menu.Items.Add(Item("Use another plugins folder...", PickPluginsFolder));
-        menu.Items.Add(Item("Choose the game folder...", PickGame));
-        menu.IsOpen = true;
-    }
-
-    MenuItem Item(string text, Action action)
-    {
-        var item = new MenuItem { Header = text };
-        item.Click += (_, _) => Try(action);
-        return item;
-    }
-
     void CopyArguments()
     {
         var arguments = Arguments();
-        if (arguments == "") { Say("Tick a plugin first.", "Rust"); return; }
+        if (arguments == "") { Say("Switch a plugin on first.", "Fault"); return; }
         Clipboard.SetText(arguments);
-        Say("Copied. Paste it into Steam: Space Engineers 2 > Properties > Launch Options. Copy it again after changing what's ticked.", "Moss");
+        Say("Copied. Paste it into Steam: Space Engineers 2 > Properties > Launch Options. Copy it again after changing which plugins are on.", "Teal");
     }
 
     void PickPluginsFolder()
@@ -193,18 +195,18 @@ public partial class MainWindow : Window
         _settings.PluginsFolder = folder;
         _settings.Save();
         Refresh();
-        Say($"Using {folder}", "Mid");
+        Say($"Using {folder}", "White");
     }
 
     void PickGame()
     {
         if (PickFolder("Folder that holds SpaceEngineers2.exe", _game?.Folder ?? "") is not { } folder) return;
-        if (Game.In(folder) is not { } game) { Say("Space Engineers 2 isn't in that folder.", "Rust"); return; }
-        _game = game;
+        if (Game.In(folder) is not { } game) { Say("Space Engineers 2 isn't in that folder.", "Fault"); return; }
+        SetGame(game);
         _settings.GameFolder = game.Folder;
         _settings.Save();
         Refresh();
-        Say("Game found.", "Moss");
+        Say("Game found.", "Teal");
     }
 
     static string? PickFolder(string title, string start)
@@ -217,6 +219,7 @@ public partial class MainWindow : Window
     {
         Status.Text = text;
         Status.Foreground = Brush(colour);
+        Notice.Visibility = Visibility.Visible;
     }
 
     Brush Brush(string name) => (Brush)FindResource(name);
@@ -228,7 +231,7 @@ public partial class MainWindow : Window
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or Win32Exception
                                       or ArgumentException or NotSupportedException or ExternalException)
         {
-            Say(e.Message, "Rust");
+            Say(e.Message, "Fault");
         }
     }
 }

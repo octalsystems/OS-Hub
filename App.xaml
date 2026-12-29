@@ -3,79 +3,156 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
   <Application.Resources>
-    <!-- The same six colours as OS_UI's Theme/Palette.cs. -->
-    <SolidColorBrush x:Key="Ink" Color="#0C0B08"/>
-    <SolidColorBrush x:Key="Panel" Color="#16140F"/>
-    <SolidColorBrush x:Key="Line" Color="#3A3529"/>
-    <SolidColorBrush x:Key="Mid" Color="#9A8F74"/>
-    <SolidColorBrush x:Key="Bone" Color="#E6DBBF"/>
-    <SolidColorBrush x:Key="Amber" Color="#FFA62B"/>
-    <SolidColorBrush x:Key="Rust" Color="#E8704E"/>
-    <SolidColorBrush x:Key="Moss" Color="#8FA86B"/>
-    <FontFamily x:Key="Label">Bahnschrift, Segoe UI</FontFamily>
-    <FontFamily x:Key="Mono">Consolas</FontFamily>
+    <!-- The housing: moulded plastic, its printed plates and rubber keys. -->
+    <SolidColorBrush x:Key="Shell" Color="#CFCABF"/>
+    <SolidColorBrush x:Key="ShellEdge" Color="#A8A297"/>
+    <SolidColorBrush x:Key="Print" Color="#23252B"/>
+    <SolidColorBrush x:Key="Key" Color="#2A2D35"/>
+    <SolidColorBrush x:Key="KeyLit" Color="#434853"/>
+    <!-- The screen, and the flat colours its panels are printed in. -->
+    <SolidColorBrush x:Key="Screen" Color="#0D1220"/>
+    <SolidColorBrush x:Key="Line" Color="#46506A"/>
+    <SolidColorBrush x:Key="Dim" Color="#9AA6BF"/>
+    <SolidColorBrush x:Key="White" Color="#EEF1F2"/>
+    <SolidColorBrush x:Key="Blue" Color="#43A5DC"/>
+    <SolidColorBrush x:Key="Teal" Color="#35C4A7"/>
+    <SolidColorBrush x:Key="Yellow" Color="#E9BC3A"/>
+    <SolidColorBrush x:Key="Fault" Color="#FF8566"/>
+    <FontFamily x:Key="Type">Bahnschrift, Segoe UI</FontFamily>
 
     <Style x:Key="Focus">
       <Setter Property="Control.Template">
         <Setter.Value>
           <ControlTemplate>
-            <Rectangle Stroke="{StaticResource Bone}" StrokeThickness="1" StrokeDashArray="2 2" Margin="-3" SnapsToDevicePixels="True"/>
+            <Grid Margin="-3">
+              <!-- Two tones, so it shows on the pale housing and on the dark screen. -->
+              <Rectangle Stroke="{StaticResource Screen}" StrokeThickness="3"/>
+              <Rectangle Stroke="{StaticResource White}" StrokeThickness="1" Margin="1"/>
+            </Grid>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
 
-    <Style TargetType="Button">
-      <Setter Property="Foreground" Value="{StaticResource Bone}"/>
-      <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="BorderBrush" Value="{StaticResource Mid}"/>
-      <Setter Property="FontFamily" Value="{StaticResource Label}"/>
-      <Setter Property="FontSize" Value="13"/>
-      <Setter Property="Padding" Value="14,8"/>
+    <!-- A key on the housing. -->
+    <Style x:Key="HousingKey" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource White}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Height" Value="44"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Edge" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="1" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Border Background="{StaticResource ShellEdge}" CornerRadius="5" Padding="2">
+              <Border x:Name="Cap" Background="{StaticResource Key}" CornerRadius="4" Padding="6,0">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <ContentPresenter.Resources>
+                    <Style TargetType="TextBlock">
+                      <Setter Property="TextWrapping" Value="Wrap"/>
+                      <Setter Property="TextAlignment" Value="Center"/>
+                    </Style>
+                  </ContentPresenter.Resources>
+                </ContentPresenter>
+              </Border>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="{StaticResource Bone}"/></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value="0.7"/></Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cap" Property="Background" Value="{StaticResource KeyLit}"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Cap" Property="Margin" Value="0,1,0,-1"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
 
-    <!-- The whole row is the checkbox, so it can be clicked anywhere. -->
-    <Style x:Key="Row" TargetType="CheckBox">
-      <Setter Property="Foreground" Value="{StaticResource Bone}"/>
+    <Style x:Key="WindowKey" TargetType="Button" BasedOn="{StaticResource HousingKey}">
+      <Setter Property="Width" Value="34"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="Margin" Value="4,0,0,0"/>
+      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+    </Style>
+
+    <!-- Launch: a dark slab on the yellow panel. -->
+    <Style x:Key="LaunchKey" TargetType="Button">
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
-      <Setter Property="Margin" Value="0,0,0,8"/>
+      <Setter Property="Foreground" Value="{StaticResource Yellow}"/>
+      <Setter Property="FontSize" Value="24"/>
+      <Setter Property="Height" Value="60"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Slab" Background="{StaticResource Screen}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Slab" Property="Background" Value="{StaticResource White}"/>
+                <Setter Property="Foreground" Value="{StaticResource Screen}"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Slab" Property="Margin" Value="2"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- A coloured header block: title, a small line under it (Tag), and a mark on the right (Content). -->
+    <Style x:Key="Plate" TargetType="HeaderedContentControl">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Foreground" Value="{StaticResource Screen}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="HeaderedContentControl">
+            <Border Background="{TemplateBinding Background}" Padding="12,9,10,9">
+              <DockPanel>
+                <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{TemplateBinding Header}" FontSize="19"/>
+                  <TextBlock Text="{TemplateBinding Tag}" FontSize="12" TextWrapping="Wrap"/>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Mark" TargetType="Path">
+      <Setter Property="Stroke" Value="{StaticResource Screen}"/>
+      <Setter Property="StrokeThickness" Value="3"/>
+      <Setter Property="Width" Value="34"/>
+      <Setter Property="Height" Value="34"/>
+    </Style>
+
+    <!-- The whole row is the checkbox, so it can be clicked anywhere. The tag says ON or OFF in words as well as colour. -->
+    <Style x:Key="Row" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{StaticResource White}"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="CheckBox">
-            <Border x:Name="Card" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1"
-                    Padding="16,13" SnapsToDevicePixels="True">
+            <Border x:Name="Card" Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="12,11,12,12">
               <DockPanel>
-                <Border x:Name="Box" DockPanel.Dock="Left" Width="20" Height="20" Margin="0,1,16,0" VerticalAlignment="Top"
-                        BorderBrush="{StaticResource Mid}" BorderThickness="1">
-                  <Path x:Name="Tick" Data="M4,9.5 L8,13.5 L14.5,5" Stroke="{StaticResource Ink}" StrokeThickness="2.2" Visibility="Hidden"/>
+                <Border x:Name="Box" DockPanel.Dock="Left" Width="42" Height="22" Margin="0,0,13,0" VerticalAlignment="Top"
+                        BorderBrush="{StaticResource Dim}" BorderThickness="1">
+                  <TextBlock x:Name="Word" Text="OFF" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource Dim}"/>
                 </Border>
                 <ContentPresenter/>
               </DockPanel>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource Mid}"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Card" Property="Background" Value="#1B2338"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Box" Property="Background" Value="{StaticResource Amber}"/>
-                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Amber}"/>
-                <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="Box" Property="Background" Value="{StaticResource White}"/>
+                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource White}"/>
+                <Setter TargetName="Word" Property="Text" Value="ON"/>
+                <Setter TargetName="Word" Property="Foreground" Value="{StaticResource Screen}"/>
               </Trigger>
-              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value="0.35"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Fault}"/>
+                <Setter TargetName="Word" Property="Text" Value="N/A"/>
+                <Setter TargetName="Word" Property="Foreground" Value="{StaticResource Fault}"/>
+              </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -83,20 +160,22 @@
     </Style>
 
     <Style TargetType="ScrollBar">
-      <Setter Property="Width" Value="8"/>
-      <Setter Property="MinWidth" Value="8"/>
+      <Setter Property="Width" Value="10"/>
+      <Setter Property="MinWidth" Value="10"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ScrollBar">
-            <Track x:Name="PART_Track" IsDirectionReversed="True">
-              <Track.Thumb>
-                <Thumb>
-                  <Thumb.Template>
-                    <ControlTemplate TargetType="Thumb"><Border Background="{StaticResource Line}"/></ControlTemplate>
-                  </Thumb.Template>
-                </Thumb>
-              </Track.Thumb>
-            </Track>
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+              <Track x:Name="PART_Track" IsDirectionReversed="True">
+                <Track.Thumb>
+                  <Thumb>
+                    <Thumb.Template>
+                      <ControlTemplate TargetType="Thumb"><Border Background="{StaticResource Dim}" Margin="3,2,2,2"/></ControlTemplate>
+                    </Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+              </Track>
+            </Border>
           </ControlTemplate>
         </Setter.Value>
       </Setter>

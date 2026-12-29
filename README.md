@@ -1,6 +1,6 @@
 # [OS] Hub
 
-A small Windows app that starts Space Engineers 2 with the plugins you tick. Made for the Octal Systems
+A small Windows app that starts Space Engineers 2 with the plugins you switch on. Made for the Octal Systems
 plugins, and works with anyone else's.
 
 ## Before you run it
@@ -12,21 +12,21 @@ The Hub isn't signed, so Windows may warn about it the first time.
 ## Use it
 
 1. Unzip anywhere you own, such as Documents.
-2. Open `OS_Hub.exe` and tick the plugins you want.
+2. Open `OS_Hub.exe` and click the plugins you want, so they say **ON**.
 3. Press **Launch**. Steam asks you to approve the launch options each time; choose to continue.
 
-**Add a plugin:** drop its DLL, zip or folder on the window, or use **Add plugin**. Adding one you already
+**Add a plugin:** drop its DLL, zip or folder on the window, or use the **Add plugin** key. Adding one you already
 have replaces it and keeps your settings files unless the new copy brings its own.
 **Remove one:** press **Open folder** and delete its folder.
 
-Octal Systems plugins start ticked. Others stay off until you tick them.
+Octal Systems plugins start on. Others stay off until you switch them on.
 
-**More** has:
+The other keys on the left:
 
-- **Copy Steam launch options**, to start from Steam's own Play button without being asked each time.
-  Copy it again whenever you change what's ticked.
-- **Use another plugins folder** (normally `Plugins` next to the app).
-- **Choose the game folder**, if the Hub can't find it through Steam.
+- **Copy for Steam** copies the launch options, to start from Steam's own Play button without being asked each time.
+  Copy it again whenever you change which plugins are on.
+- **Plugins folder** uses another folder (normally `Plugins` next to the app).
+- **Game folder** sets where the game is, if the Hub can't find it through Steam.
 
 Your choices are in `settings.json` next to the app. Needs Windows 10 or 11; nothing else to install.
 
