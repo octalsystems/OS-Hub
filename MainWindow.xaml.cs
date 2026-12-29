@@ -34,7 +34,7 @@ public partial class MainWindow : Window
         Maximize.Click += (_, _) => { if (WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(this); else SystemCommands.MaximizeWindow(this); };
         Exit.Click += (_, _) => Close();
         // A maximised window hangs over the screen edges by the width of the frame.
-        StateChanged += (_, _) => Housing.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
+        StateChanged += (_, _) => Frame.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
         DragLeave += (_, _) => ShowDrop(false);
         FindGame.Click += (_, _) => Try(PickGame);
         Loaded += (_, _) => Centre();
@@ -115,7 +115,7 @@ public partial class MainWindow : Window
     {
         var running = _game != null && Game.IsRunning;
         GameVersion.Text = _version;
-        GameState.Text = _game == null ? "Not found. Press Game folder." : running ? "Running" : "Ready";
+        GameState.Text = _game == null ? "Not found. Press Change game folder." : running ? "Running" : "Ready";
         Launch.IsEnabled = _game != null && !running;
         Launch.Content = running ? "RUNNING" : "LAUNCH";
     }
@@ -139,7 +139,7 @@ public partial class MainWindow : Window
         if (arguments.Contains(" "))
             Say("Starting. A plugin's path has a space in it, which may stop plugins loading. If they don't appear, move the Hub to a folder without spaces.", "Fault");
         else
-            Say(arguments == "" ? "Starting without plugins." : "Starting. Steam will ask about the launch options; choose to continue.", "Teal");
+            Say(arguments == "" ? "Starting without plugins." : "Starting. Steam will ask about the launch options; choose to continue.", "Mint");
     }
 
     void PickFile()
@@ -163,7 +163,7 @@ public partial class MainWindow : Window
     {
         DropTag.Background = Brush(over ? "White" : "Screen");
         DropText.Foreground = Brush(over ? "Screen" : "White");
-        Map.Stroke = Brush(over ? "Teal" : "Line");
+        Map.Stroke = Brush(over ? "Mint" : "Line");
     }
 
     void OnDropped(object sender, DragEventArgs e)
@@ -196,7 +196,7 @@ public partial class MainWindow : Window
         foreach (var plugin in found) Importer.CopyIn(plugin, folder);
         Refresh();
         var names = string.Join(", ", found.Select(f => f.Id));
-        Say($"Added {names}. Switch it on to load it.", "Teal");
+        Say($"Added {names}. Switch it on to load it.", "Mint");
     }
 
     void ShowFolder()
@@ -210,7 +210,7 @@ public partial class MainWindow : Window
         var arguments = Arguments();
         if (arguments == "") { Say("Switch a plugin on first.", "Fault"); return; }
         Clipboard.SetText(arguments);
-        Say("Copied. Paste it into Steam: Space Engineers 2 > Properties > Launch Options. Copy it again after changing which plugins are on.", "Teal");
+        Say("Copied. Paste it into Steam: Space Engineers 2 > Properties > Launch Options. Copy it again after changing which plugins are on.", "Mint");
     }
 
     void PickPluginsFolder()
@@ -230,7 +230,7 @@ public partial class MainWindow : Window
         _settings.GameFolder = game.Folder;
         _settings.Save();
         Refresh();
-        Say("Game found.", "Teal");
+        Say("Game found.", "Mint");
     }
 
     static string? PickFolder(string title, string start)

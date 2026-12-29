@@ -4,11 +4,11 @@
         xmlns:local="clr-namespace:OS_Hub"
         Title="OS Hub" Width="1020" Height="680" MinWidth="860" MinHeight="560"
         WindowStartupLocation="CenterScreen" UseLayoutRounding="True" SnapsToDevicePixels="True"
-        Background="{StaticResource Shell}" Foreground="{StaticResource White}"
+        Background="{StaticResource Screen}" Foreground="{StaticResource White}"
         FontFamily="{StaticResource Type}" FontSize="14" AllowDrop="True">
   <WindowChrome.WindowChrome>
-    <!-- The housing is the window frame: drag it by the top edge, resize it by its sides. -->
-    <WindowChrome CaptionHeight="50" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    <!-- The screen is the whole window: drag it by the top edge, resize it by its sides. -->
+    <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
   </WindowChrome.WindowChrome>
   <Window.Resources>
     <DataTemplate x:Key="PluginRow">
@@ -26,7 +26,7 @@
           <TextBlock Text="{Binding Plugin.Description}" Visibility="{Binding HasDescription}" TextWrapping="Wrap"
                      FontSize="13" Foreground="{StaticResource Dim}" Margin="0,4,0,0"/>
           <TextBlock Text="{Binding Plugin.Keys}" Visibility="{Binding HasKeys}" TextWrapping="Wrap"
-                     FontSize="13" Foreground="{StaticResource Teal}" Margin="0,5,0,0"/>
+                     FontSize="13" Foreground="{StaticResource Mint}" Margin="0,5,0,0"/>
           <TextBlock Text="{Binding Plugin.Problem}" Visibility="{Binding HasProblem}" TextWrapping="Wrap"
                      FontSize="13" Foreground="{StaticResource Fault}" Margin="0,4,0,0"/>
         </StackPanel>
@@ -42,13 +42,10 @@
     </Style>
   </Window.Resources>
 
-  <Border x:Name="Housing" BorderBrush="{StaticResource ShellEdge}" BorderThickness="1">
-    <DockPanel Margin="16,0,16,16">
-      <DockPanel DockPanel.Dock="Top" Height="50">
-        <Border DockPanel.Dock="Left" Background="{StaticResource Print}" Padding="12,4" VerticalAlignment="Center">
-          <TextBlock Text="OCTAL SYSTEMS" FontSize="18"/>
-        </Border>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+  <Border x:Name="Frame" BorderBrush="{StaticResource Line}" BorderThickness="1">
+    <DockPanel Margin="14,0,14,14">
+      <DockPanel DockPanel.Dock="Top" Height="46">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,-8,0">
           <Button x:Name="Minimize" Style="{StaticResource WindowKey}" AutomationProperties.Name="Minimize">
             <Path Data="M0,5 H10" Stroke="{StaticResource White}" StrokeThickness="1.5" Width="10" Height="10"/>
           </Button>
@@ -59,33 +56,22 @@
             <Path Data="M1,1 L9,9 M9,1 L1,9" Stroke="{StaticResource White}" StrokeThickness="1.5" Width="10" Height="10"/>
           </Button>
         </StackPanel>
-        <TextBlock Text="OS-HUB" Foreground="{StaticResource Print}" FontSize="18" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
+        <TextBlock Text="OS_HUB" FontSize="22" VerticalAlignment="Center"/>
       </DockPanel>
 
-      <StackPanel DockPanel.Dock="Left" Width="88" Margin="0,0,14,0">
-        <Button x:Name="Add" Style="{StaticResource HousingKey}" Content="Add plugin"/>
-        <Button x:Name="OpenFolder" Style="{StaticResource HousingKey}" Content="Open folder" ToolTip="Open the plugins folder in Explorer"/>
-        <Button x:Name="CopyOptions" Style="{StaticResource HousingKey}" Margin="0,18,0,6" Content="Copy for Steam"
-                ToolTip="Copy the launch options, to paste into Steam: Properties > Launch Options"/>
-        <Button x:Name="ChangeFolder" Style="{StaticResource HousingKey}" Margin="0,18,0,6" Content="Plugins folder" ToolTip="Use another plugins folder"/>
-        <Button x:Name="FindGame" Style="{StaticResource HousingKey}" Content="Game folder" ToolTip="Choose where Space Engineers 2 is installed"/>
-      </StackPanel>
-
-      <Border Background="{StaticResource Screen}" BorderBrush="{StaticResource Print}" BorderThickness="4" CornerRadius="3" Padding="10">
         <Grid>
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="184"/>
+            <ColumnDefinition Width="200"/>
             <ColumnDefinition Width="10"/>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="10"/>
-            <ColumnDefinition Width="204"/>
+            <ColumnDefinition Width="216"/>
           </Grid.ColumnDefinitions>
 
-          <DockPanel Background="{StaticResource Blue}" TextElement.Foreground="{StaticResource Screen}">
-            <HeaderedContentControl DockPanel.Dock="Top" Style="{StaticResource Plate}" Header="GAME" Tag="From Steam">
+          <DockPanel Background="{StaticResource PaleBlue}" TextElement.Foreground="{StaticResource Screen}">
+            <HeaderedContentControl DockPanel.Dock="Top" Style="{StaticResource Plate}" Background="{StaticResource Blue}" Header="GAME" Tag="From Steam">
               <Path Style="{StaticResource Mark}" Data="M13,3 L4,12 V22 L13,31 M21,3 L30,12 V22 L21,31 M20,10 L14,24"/>
             </HeaderedContentControl>
-            <Border DockPanel.Dock="Top" Height="2" Background="{StaticResource Screen}"/>
             <StackPanel Margin="12,0,12,12">
               <TextBlock Text="Title" Style="{StaticResource Label}"/>
               <TextBlock Text="Space Engineers 2" Style="{StaticResource Value}"/>
@@ -93,10 +79,19 @@
               <TextBlock x:Name="GameVersion" Style="{StaticResource Value}"/>
               <TextBlock Text="State" Style="{StaticResource Label}"/>
               <TextBlock x:Name="GameState" Style="{StaticResource Value}"/>
+              <Button x:Name="FindGame" Style="{StaticResource TagKey}" Content="Change game folder" HorizontalAlignment="Left" Margin="0,10,0,0"
+                      ToolTip="Choose where Space Engineers 2 is installed"/>
+              <Border Height="1" Background="{StaticResource Screen}" Margin="0,16,0,0"/>
               <TextBlock Text="Plugins on" Style="{StaticResource Label}"/>
               <TextBlock x:Name="Count" Style="{StaticResource Value}"/>
               <TextBlock Text="Plugins folder" Style="{StaticResource Label}"/>
               <TextBlock x:Name="FolderPath" Style="{StaticResource Value}" FontSize="13"/>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button x:Name="OpenFolder" Style="{StaticResource TagKey}" Content="Open" Margin="0,0,6,0" AutomationProperties.Name="Open plugins folder"
+                        ToolTip="Open the plugins folder in Explorer"/>
+                <Button x:Name="ChangeFolder" Style="{StaticResource TagKey}" Content="Change" AutomationProperties.Name="Change plugins folder"
+                        ToolTip="Use another plugins folder"/>
+              </StackPanel>
             </StackPanel>
           </DockPanel>
 
@@ -110,7 +105,10 @@
                   <RowDefinition Height="Auto"/>
                   <RowDefinition Height="*" MinHeight="120"/>
                 </Grid.RowDefinitions>
-                <HeaderedContentControl Style="{StaticResource Plate}" Background="{StaticResource Teal}" Header="OCTAL SYSTEMS" Tag="Our plugins">
+                <HeaderedContentControl Style="{StaticResource Plate}" Background="{StaticResource Teal}" Tag="[OS] plugins">
+                  <HeaderedContentControl.Header>
+                    <TextBlock FontSize="19"><Run Text="O" Foreground="White"/><Run Text="CTAL "/><Run Text="S" Foreground="White"/><Run Text="YSTEMS"/></TextBlock>
+                  </HeaderedContentControl.Header>
                   <Path Style="{StaticResource Mark}" StrokeThickness="2.5"
                         Data="M3,3 L17,17 L31,3 M3,31 L17,17 L31,31 M3,10 L10,17 L3,24 M31,10 L24,17 L31,24 M10,3 L17,10 L24,3 M10,31 L17,24 L24,31"/>
                 </HeaderedContentControl>
@@ -118,27 +116,32 @@
                   <ItemsControl x:Name="Ours" ItemTemplate="{StaticResource PluginRow}" Focusable="False"/>
                   <TextBlock x:Name="NoOurs" Text="None installed." Foreground="{StaticResource Dim}" Margin="12,12,12,14"/>
                 </StackPanel>
-                <HeaderedContentControl Grid.Row="2" Style="{StaticResource Plate}" Background="{StaticResource White}" Header="COMMUNITY" Tag="Plugins by other people">
+                <HeaderedContentControl Grid.Row="2" Style="{StaticResource Plate}" Background="{StaticResource White}" Header="COMMUNITY" Tag="Public plugins">
                   <Path Style="{StaticResource Mark}" Data="M4,4 H14 V14 H4 Z M20,4 H30 V14 H20 Z M4,20 H14 V30 H4 Z M25,19 V31 M19,25 H31"/>
                 </HeaderedContentControl>
                 <ItemsControl x:Name="Others" Grid.Row="3" ItemTemplate="{StaticResource PluginRow}" Focusable="False"/>
                 <Grid Grid.Row="4" ClipToBounds="True">
                   <local:ContourMap x:Name="Map" Stroke="{StaticResource Line}"/>
-                  <Border x:Name="DropTag" Background="{StaticResource Screen}" BorderBrush="{StaticResource White}" BorderThickness="1"
-                          Padding="12,7" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12">
+                  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12">
+                    <Border x:Name="DropTag" Background="{StaticResource Screen}" BorderBrush="{StaticResource White}" BorderThickness="1"
+                          Padding="12,7" HorizontalAlignment="Center">
                     <TextBlock x:Name="DropText" Text="Drop a DLL, zip or folder here to add a plugin" TextWrapping="Wrap" TextAlignment="Center"/>
-                  </Border>
+                    </Border>
+                    <Button x:Name="Add" Style="{StaticResource TagKey}" Content="Add plugin" HorizontalAlignment="Center" Margin="0,8,0,0"
+                            ToolTip="Choose a DLL or zip"/>
+                  </StackPanel>
                 </Grid>
               </Grid>
             </ScrollViewer>
           </Border>
 
-          <DockPanel Grid.Column="4" Background="{StaticResource Yellow}" TextElement.Foreground="{StaticResource Screen}">
-            <HeaderedContentControl DockPanel.Dock="Top" Style="{StaticResource Plate}" Header="START" Tag="Loads with the game">
+          <DockPanel Grid.Column="4" Background="{StaticResource PaleYellow}" TextElement.Foreground="{StaticResource Screen}">
+            <HeaderedContentControl DockPanel.Dock="Top" Style="{StaticResource Plate}" Background="{StaticResource Yellow}" Header="START" Tag="Loads with the game">
               <Path Style="{StaticResource Mark}" Data="M11,3 H23 L31,11 V23 L23,31 H11 L3,23 V11 Z M13,10 L24,17 L13,24 Z"/>
             </HeaderedContentControl>
-            <Border DockPanel.Dock="Top" Height="2" Background="{StaticResource Screen}"/>
             <Button x:Name="Launch" DockPanel.Dock="Bottom" Style="{StaticResource LaunchKey}" Content="LAUNCH" Margin="10"/>
+            <Button x:Name="CopyOptions" DockPanel.Dock="Bottom" Style="{StaticResource TagKey}" Content="Copy for Steam" Margin="10,8,10,0"
+                    ToolTip="Copy the launch options, to paste into Steam: Properties > Launch Options"/>
             <Border x:Name="Notice" DockPanel.Dock="Bottom" Background="{StaticResource Screen}" Margin="10,0,10,0" Padding="10,8" Visibility="Collapsed">
               <TextBlock x:Name="Status" TextWrapping="Wrap" FontSize="13" AutomationProperties.LiveSetting="Polite"/>
             </Border>
@@ -151,7 +154,6 @@
             </ScrollViewer>
           </DockPanel>
         </Grid>
-      </Border>
     </DockPanel>
   </Border>
 </Window>

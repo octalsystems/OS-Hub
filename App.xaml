@@ -3,20 +3,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
   <Application.Resources>
-    <!-- The housing: moulded plastic, its printed plates and rubber keys. -->
-    <SolidColorBrush x:Key="Shell" Color="#CFCABF"/>
-    <SolidColorBrush x:Key="ShellEdge" Color="#A8A297"/>
-    <SolidColorBrush x:Key="Print" Color="#23252B"/>
-    <SolidColorBrush x:Key="Key" Color="#2A2D35"/>
-    <SolidColorBrush x:Key="KeyLit" Color="#434853"/>
     <!-- The screen, and the flat colours its panels are printed in. -->
     <SolidColorBrush x:Key="Screen" Color="#0D1220"/>
     <SolidColorBrush x:Key="Line" Color="#46506A"/>
     <SolidColorBrush x:Key="Dim" Color="#9AA6BF"/>
     <SolidColorBrush x:Key="White" Color="#EEF1F2"/>
     <SolidColorBrush x:Key="Blue" Color="#43A5DC"/>
-    <SolidColorBrush x:Key="Teal" Color="#35C4A7"/>
+    <SolidColorBrush x:Key="Teal" Color="#22AB90"/>
     <SolidColorBrush x:Key="Yellow" Color="#E9BC3A"/>
+    <!-- The panel bodies: white, each with a little of its header in it. -->
+    <SolidColorBrush x:Key="PaleBlue" Color="#F4F9FC"/>
+    <SolidColorBrush x:Key="PaleYellow" Color="#FDFBF3"/>
+    <SolidColorBrush x:Key="Mint" Color="#4FD3B8"/>
     <SolidColorBrush x:Key="Fault" Color="#FF8566"/>
     <FontFamily x:Key="Type">Bahnschrift, Segoe UI</FontFamily>
 
@@ -25,7 +23,7 @@
         <Setter.Value>
           <ControlTemplate>
             <Grid Margin="-3">
-              <!-- Two tones, so it shows on the pale housing and on the dark screen. -->
+              <!-- Two tones, so it shows on pale panels and on the dark screen. -->
               <Rectangle Stroke="{StaticResource Screen}" StrokeThickness="3"/>
               <Rectangle Stroke="{StaticResource White}" StrokeThickness="1" Margin="1"/>
             </Grid>
@@ -34,45 +32,53 @@
       </Setter>
     </Style>
 
-    <!-- A key on the housing. -->
-    <Style x:Key="HousingKey" TargetType="Button">
-      <Setter Property="Foreground" Value="{StaticResource White}"/>
-      <Setter Property="FontSize" Value="12"/>
-      <Setter Property="Height" Value="44"/>
-      <Setter Property="Margin" Value="0,0,0,6"/>
+    <!-- A small printed control inside a panel. Foreground is its ink; pointing at it swaps ink and paper. -->
+    <Style x:Key="TagKey" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Screen}"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Padding" Value="10,6"/>
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border Background="{StaticResource ShellEdge}" CornerRadius="5" Padding="2">
-              <Border x:Name="Cap" Background="{StaticResource Key}" CornerRadius="4" Padding="6,0">
-                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <ContentPresenter.Resources>
-                    <Style TargetType="TextBlock">
-                      <Setter Property="TextWrapping" Value="Wrap"/>
-                      <Setter Property="TextAlignment" Value="Center"/>
-                    </Style>
-                  </ContentPresenter.Resources>
-                </ContentPresenter>
-              </Border>
+            <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource Screen}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cap" Property="Background" Value="{StaticResource KeyLit}"/></Trigger>
-              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Cap" Property="Margin" Value="0,1,0,-1"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value="0.7"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{StaticResource Screen}"/>
+          <Setter Property="Foreground" Value="{StaticResource White}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="WindowKey" TargetType="Button">
+      <Setter Property="Width" Value="40"/>
+      <Setter Property="Height" Value="30"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Face" Background="Transparent">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{StaticResource Line}"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
 
-    <Style x:Key="WindowKey" TargetType="Button" BasedOn="{StaticResource HousingKey}">
-      <Setter Property="Width" Value="34"/>
-      <Setter Property="Height" Value="24"/>
-      <Setter Property="Margin" Value="4,0,0,0"/>
-      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
-    </Style>
-
-    <!-- Launch: a dark slab on the yellow panel. -->
+    <!-- Launch: a dark slab at the foot of its panel. -->
     <Style x:Key="LaunchKey" TargetType="Button">
       <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
       <Setter Property="Foreground" Value="{StaticResource Yellow}"/>
@@ -86,7 +92,7 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Slab" Property="Background" Value="{StaticResource White}"/>
+                <Setter TargetName="Slab" Property="Background" Value="{StaticResource Yellow}"/>
                 <Setter Property="Foreground" Value="{StaticResource Screen}"/>
               </Trigger>
               <Trigger Property="IsPressed" Value="True"><Setter TargetName="Slab" Property="Margin" Value="2"/></Trigger>
@@ -108,7 +114,7 @@
               <DockPanel>
                 <ContentPresenter DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
                 <StackPanel VerticalAlignment="Center">
-                  <TextBlock Text="{TemplateBinding Header}" FontSize="19"/>
+                  <ContentPresenter ContentSource="Header" TextElement.FontSize="19"/>
                   <TextBlock Text="{TemplateBinding Tag}" FontSize="12" TextWrapping="Wrap"/>
                 </StackPanel>
               </DockPanel>
