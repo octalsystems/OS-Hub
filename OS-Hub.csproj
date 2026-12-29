@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <!-- A dash can't be used in C# names, so the code says OSHub where files say OS-Hub. -->
+    <RootNamespace>OSHub</RootNamespace>
     <OutputType>WinExe</OutputType>
     <!-- .NET Framework 4.8 is part of Windows 10 and 11, so players install nothing and the exe stays tiny. -->
     <TargetFramework>net48</TargetFramework>

@@ -1,5 +1,5 @@
 using System.Windows;
 
-namespace OS_Hub;
+namespace OSHub;
 
 public partial class App : Application;

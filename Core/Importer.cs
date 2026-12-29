@@ -5,7 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 
-namespace OS_Hub.Core;
+namespace OSHub.Core;
 
 /// <summary>A plugin found in something the player added, not yet copied into the plugins folder.</summary>
 public sealed class Incoming(string id, IReadOnlyList<(string From, string To)> files)
@@ -19,7 +19,7 @@ public sealed class Incoming(string id, IReadOnlyList<(string From, string To)> 
 public sealed class Importer : IDisposable
 {
     const long MaxUnpacked = 1L << 30;
-    readonly string _temp = Path.Combine(Path.GetTempPath(), "OS_Hub-" + Guid.NewGuid().ToString("N"));
+    readonly string _temp = Path.Combine(Path.GetTempPath(), "OS-Hub-" + Guid.NewGuid().ToString("N"));
 
     /// <summary>Every plugin in a DLL, zip or folder. Empty when there is none.</summary>
     public List<Incoming> Look(string path)

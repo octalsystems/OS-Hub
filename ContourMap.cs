@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Media;
 
-namespace OS_Hub;
+namespace OSHub;
 
 /// <summary>Terrain contour lines behind the drop area. Drawn once per size from a fixed set of hills, so it never flickers.</summary>
 public sealed class ContourMap : FrameworkElement

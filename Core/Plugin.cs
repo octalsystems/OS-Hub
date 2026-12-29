@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace OS_Hub.Core;
+namespace OSHub.Core;
 
 /// <summary>One folder inside the plugins folder.</summary>
 public sealed class Plugin

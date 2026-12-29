@@ -9,9 +9,9 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using OS_Hub.Core;
+using OSHub.Core;
 
-namespace OS_Hub;
+namespace OSHub;
 
 public partial class MainWindow : Window
 {

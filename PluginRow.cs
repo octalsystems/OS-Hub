@@ -1,9 +1,9 @@
 using System;
 using System.ComponentModel;
 using System.Windows;
-using OS_Hub.Core;
+using OSHub.Core;
 
-namespace OS_Hub;
+namespace OSHub;
 
 /// <summary>One plugin as the list shows it.</summary>
 public sealed class PluginRow(Plugin plugin, bool on, Action<PluginRow> changed) : INotifyPropertyChanged

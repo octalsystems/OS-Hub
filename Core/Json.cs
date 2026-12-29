@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Web.Script.Serialization;
 
-namespace OS_Hub.Core;
+namespace OSHub.Core;
 
 /// <summary>Reads JSON objects as dictionaries. A missing or damaged file reads as empty.</summary>
 public static class Json

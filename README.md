@@ -12,7 +12,7 @@ The Hub isn't signed, so Windows may warn about it the first time.
 ## Use it
 
 1. Unzip anywhere you own, such as Documents.
-2. Open `OS_Hub.exe` and click the plugins you want, so they say **ON**.
+2. Open `OS-Hub.exe` and click the plugins you want, so they say **ON**.
 3. Press **Launch**. Steam asks you to approve the launch options each time; choose to continue.
 
 **Add a plugin:** drop its DLL, zip or folder on the window, or press **Add plugin**. Adding one you already
@@ -50,7 +50,7 @@ name, author and version come from the DLL.
 
 ## Build
 
-`dotnet build -c Release` (.NET SDK 9 or newer) makes `bin\Release\OS_Hub.exe`.
+`dotnet build -c Release` (.NET SDK 9 or newer) makes `bin\Release\OS-Hub.exe`.
 `package.ps1` builds it and zips it with the plugins you have deployed.
 
 ## Known limits

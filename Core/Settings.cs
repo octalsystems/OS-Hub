@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace OS_Hub.Core;
+namespace OSHub.Core;
 
 /// <summary>settings.json next to the exe, so the whole Hub can be moved or deleted as one folder.</summary>
 public sealed class Settings

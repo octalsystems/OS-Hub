@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
-namespace OS_Hub.Core;
+namespace OSHub.Core;
 
 /// <summary>The Steam install of Space Engineers 2.</summary>
 public sealed class Game
