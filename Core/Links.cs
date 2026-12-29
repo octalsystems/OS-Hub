@@ -12,8 +12,7 @@ public sealed class Link(string text, string url)
 /// <summary>The links along the bottom of the window. One without an address isn't shown.</summary>
 public static class Links
 {
-    /// <summary>OS-Hub's own repo. Fill this in once it is public.</summary>
-    const string Repo = "";
+    const string Repo = "https://github.com/octalsystems/OS-Hub";
 
     public static IReadOnlyList<Link> All { get; } = new Link[]
     {
