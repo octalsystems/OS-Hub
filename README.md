@@ -15,6 +15,9 @@ The Hub isn't signed, so Windows may warn about it the first time.
 2. Open `OS-Hub.exe` and click the plugins you want, so they say **ON**.
 3. Press **Launch**. Steam asks you to approve the launch options each time; choose to continue.
 
+**Nothing happens after Launch?** Steam is still waiting for an answer, maybe to an earlier launch. Find its window and
+continue. If there is none, choose Steam > Exit, open Steam again and launch.
+
 **Add a plugin:** drop its DLL, zip or folder on the window, or press **Add plugin**. Adding one you already
 have replaces it and keeps your settings files unless the new copy brings its own.
 **Remove one:** press **Open** under Plugins folder and delete its folder.

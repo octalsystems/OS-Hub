@@ -20,6 +20,10 @@ public partial class MainWindow : Window
     Game? _game;
     string _contents = "";
     string _version = "-";
+    /// <summary>When Launch was pressed, until the game that Steam starts is up.</summary>
+    DateTime? _launched;
+    DateTime _lastGone;
+    bool _saidStuck;
     readonly DispatcherTimer _watch = new() { Interval = TimeSpan.FromSeconds(2) };
 
     public MainWindow()
@@ -42,7 +46,7 @@ public partial class MainWindow : Window
         About.Text = $"Octal Systems  {typeof(MainWindow).Assembly.GetName().Version.ToString(3)}  /  Not affiliated with Keen Software House";
         DragOver += OnDrag;
         Drop += OnDropped;
-        _watch.Tick += (_, _) => ShowGame();
+        _watch.Tick += (_, _) => { FollowLaunch(); ShowGame(); };
         _watch.Start();
         // Plugins may have been added or removed in Explorer meanwhile. Rebuilding the rows only when that happened
         // keeps the click that brought the window forward from landing on a row that is being replaced.
@@ -117,9 +121,32 @@ public partial class MainWindow : Window
     {
         var running = _game != null && Game.IsRunning;
         GameVersion.Text = _version;
-        GameState.Text = _game == null ? "Not found. Press Change game folder." : running ? "Running" : "Ready";
+        GameState.Text = _game == null ? "Not found. Press Change game folder." : running ? "Running" : _launched != null ? "Waiting for Steam" : "Ready";
         Launch.IsEnabled = _game != null && !running;
         Launch.Content = running ? "RUNNING" : "LAUNCH";
+    }
+
+    /// <summary>
+    /// The game closes after a few seconds and has Steam start it again, once the user approves. Steam ignores every
+    /// further start while an earlier approval is unanswered, even one whose window is gone, so say so instead of looking ready.
+    /// </summary>
+    void FollowLaunch()
+    {
+        if (_launched is not { } launched) return;
+        var now = DateTime.UtcNow;
+        if (Game.IsRunning)
+        {
+            // The first copy only lives a few seconds. One that stays is the real game.
+            if (now - _lastGone < TimeSpan.FromSeconds(15)) return;
+            _launched = null;
+            if (_saidStuck) Say("Space Engineers 2 is running.", "Mint");
+            return;
+        }
+        _lastGone = now;
+        if (_saidStuck || now - launched < TimeSpan.FromSeconds(25)) return;
+        _saidStuck = true;
+        Say("Steam hasn't started the game yet. Look for its window asking about launch options and continue. " +
+            "If there isn't one, Steam is stuck: choose Steam > Exit, open Steam again, then launch.", "Fault");
     }
 
     void ShowCount()
@@ -138,6 +165,8 @@ public partial class MainWindow : Window
         Refresh();
         var arguments = Arguments();
         _game.Start(arguments);
+        _launched = _lastGone = DateTime.UtcNow;
+        _saidStuck = false;
         if (arguments.Contains(" "))
             Say("Starting. A plugin's path has a space in it, which may stop plugins loading. If they don't appear, move the Hub to a folder without spaces.", "Fault");
         else
