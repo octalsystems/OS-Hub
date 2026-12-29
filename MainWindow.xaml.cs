@@ -15,6 +15,7 @@ namespace OSHub;
 
 public partial class MainWindow : Window
 {
+    const string HomePage = "https://github.com/octalsystems";
     readonly Settings _settings = new(AppDomain.CurrentDomain.BaseDirectory);
     List<PluginRow> _rows = [];
     Game? _game;
@@ -42,8 +43,9 @@ public partial class MainWindow : Window
         DragLeave += (_, _) => ShowDrop(false);
         FindGame.Click += (_, _) => Try(PickGame);
         Loaded += (_, _) => Centre();
-        LinkBar.ItemsSource = Links.All;
-        About.Text = $"Octal Systems  {typeof(MainWindow).Assembly.GetName().Version.ToString(3)}  /  Not affiliated with Keen Software House";
+        GitHub.ToolTip = HomePage;
+        HubVersion.Text = typeof(MainWindow).Assembly.GetName().Version.ToString(3);
+        GitHub.Click += (_, _) => Try(() => Process.Start(new ProcessStartInfo(HomePage) { UseShellExecute = true })?.Dispose());
         DragOver += OnDrag;
         Drop += OnDropped;
         _watch.Tick += (_, _) => { FollowLaunch(); ShowGame(); };
@@ -128,7 +130,7 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// The game closes after a few seconds and has Steam start it again, once the user approves. Steam ignores every
-    /// further start while an earlier approval is unanswered, even one whose window is gone, so say so instead of looking ready.
+    /// further start while an earlier approval is unanswered, and that window is easily lost behind others, so say so instead of looking ready.
     /// </summary>
     void FollowLaunch()
     {
@@ -139,14 +141,14 @@ public partial class MainWindow : Window
             // The first copy only lives a few seconds. One that stays is the real game.
             if (now - _lastGone < TimeSpan.FromSeconds(15)) return;
             _launched = null;
-            if (_saidStuck) Say("Space Engineers 2 is running.", "Mint");
+            if (_saidStuck) Say("Space Engineers 2 is running.", "Sage");
             return;
         }
         _lastGone = now;
         if (_saidStuck || now - launched < TimeSpan.FromSeconds(25)) return;
         _saidStuck = true;
-        Say("Steam hasn't started the game yet. Look for its window asking about launch options and continue. " +
-            "If there isn't one, Steam is stuck: choose Steam > Exit, open Steam again, then launch.", "Fault");
+        Say("Steam hasn't started the game yet. Its window asking about launch options may be behind others; continue there. " +
+            "If you can't find it, choose Steam > Exit, open Steam again, then launch.", "Fault");
     }
 
     void ShowCount()
@@ -170,7 +172,7 @@ public partial class MainWindow : Window
         if (arguments.Contains(" "))
             Say("Starting. A plugin's path has a space in it, which may stop plugins loading. If they don't appear, move the Hub to a folder without spaces.", "Fault");
         else
-            Say(arguments == "" ? "Starting without plugins." : "Starting. Steam will ask about the launch options; choose to continue.", "Mint");
+            Say(arguments == "" ? "Starting without plugins." : "Starting. Steam will ask about the launch options; choose to continue.", "Sage");
     }
 
     void PickFile()
@@ -192,9 +194,9 @@ public partial class MainWindow : Window
 
     void ShowDrop(bool over)
     {
-        DropTag.Background = Brush(over ? "White" : "Screen");
+        DropTag.Background = Brush(over ? "White" : "Panel");
         DropText.Foreground = Brush(over ? "Screen" : "White");
-        Map.Stroke = Brush(over ? "Mint" : "Line");
+        Map.Stroke = Brush(over ? "Sage" : "Slate");
     }
 
     void OnDropped(object sender, DragEventArgs e)
@@ -227,11 +229,8 @@ public partial class MainWindow : Window
         foreach (var plugin in found) Importer.CopyIn(plugin, folder);
         Refresh();
         var names = string.Join(", ", found.Select(f => f.Id));
-        Say($"Added {names}. Switch it on to load it.", "Mint");
+        Say($"Added {names}. Switch it on to load it.", "Sage");
     }
-
-    void OnLink(object sender, RoutedEventArgs e) => Try(() =>
-        Process.Start(new ProcessStartInfo(((Link)((FrameworkElement)sender).DataContext).Url) { UseShellExecute = true })?.Dispose());
 
     void ShowFolder()
     {
@@ -244,7 +243,7 @@ public partial class MainWindow : Window
         var arguments = Arguments();
         if (arguments == "") { Say("Switch a plugin on first.", "Fault"); return; }
         Clipboard.SetText(arguments);
-        Say("Copied. Paste it into Steam: Space Engineers 2 > Properties > Launch Options. Copy it again after changing which plugins are on.", "Mint");
+        Say("Copied. Paste it into Steam: Space Engineers 2 > Properties > Launch Options. Copy it again after changing which plugins are on.", "Sage");
     }
 
     void PickPluginsFolder()
@@ -264,7 +263,7 @@ public partial class MainWindow : Window
         _settings.GameFolder = game.Folder;
         _settings.Save();
         Refresh();
-        Say("Game found.", "Mint");
+        Say("Game found.", "Sage");
     }
 
     static string? PickFolder(string title, string start)
