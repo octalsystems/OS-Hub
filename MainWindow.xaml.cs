@@ -141,7 +141,7 @@ public partial class MainWindow : Window
             // The first copy only lives a few seconds. One that stays is the real game.
             if (now - _lastGone < TimeSpan.FromSeconds(15)) return;
             _launched = null;
-            if (_saidStuck) Say("Space Engineers 2 is running.", "Sage");
+            if (_saidStuck) Say("Space Engineers 2 is running.", "Mint");
             return;
         }
         _lastGone = now;
@@ -172,7 +172,7 @@ public partial class MainWindow : Window
         if (arguments.Contains(" "))
             Say("Starting. A plugin's path has a space in it, which may stop plugins loading. If they don't appear, move the Hub to a folder without spaces.", "Fault");
         else
-            Say(arguments == "" ? "Starting without plugins." : "Starting. Steam will ask about the launch options; choose to continue.", "Sage");
+            Say(arguments == "" ? "Starting without plugins." : "Starting. Steam will ask about the launch options; choose to continue.", "Mint");
     }
 
     void PickFile()
@@ -194,9 +194,9 @@ public partial class MainWindow : Window
 
     void ShowDrop(bool over)
     {
-        DropTag.Background = Brush(over ? "White" : "Panel");
+        DropTag.Background = Brush(over ? "White" : "Screen");
         DropText.Foreground = Brush(over ? "Screen" : "White");
-        Map.Stroke = Brush(over ? "Sage" : "Slate");
+        Map.Stroke = Brush(over ? "Mint" : "Line");
     }
 
     void OnDropped(object sender, DragEventArgs e)
@@ -229,7 +229,7 @@ public partial class MainWindow : Window
         foreach (var plugin in found) Importer.CopyIn(plugin, folder);
         Refresh();
         var names = string.Join(", ", found.Select(f => f.Id));
-        Say($"Added {names}. Switch it on to load it.", "Sage");
+        Say($"Added {names}. Switch it on to load it.", "Mint");
     }
 
     void ShowFolder()
@@ -243,7 +243,7 @@ public partial class MainWindow : Window
         var arguments = Arguments();
         if (arguments == "") { Say("Switch a plugin on first.", "Fault"); return; }
         Clipboard.SetText(arguments);
-        Say("Copied. Paste it into Steam: Space Engineers 2 > Properties > Launch Options. Copy it again after changing which plugins are on.", "Sage");
+        Say("Copied. Paste it into Steam: Space Engineers 2 > Properties > Launch Options. Copy it again after changing which plugins are on.", "Mint");
     }
 
     void PickPluginsFolder()
@@ -263,7 +263,7 @@ public partial class MainWindow : Window
         _settings.GameFolder = game.Folder;
         _settings.Save();
         Refresh();
-        Say("Game found.", "Sage");
+        Say("Game found.", "Mint");
     }
 
     static string? PickFolder(string title, string start)
