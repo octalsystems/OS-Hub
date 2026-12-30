@@ -7,17 +7,16 @@ A small Windows app for managing [OS] Octal Systems plugins, as well as third-pa
 
 ## :stop_sign: STOP: READ FIRST
 
-Plugins are code that runs inside Space Engineers 2 with the **same** access to your PC as **any program**. Unless you are absolutely certain that the underlying code of the plugin is safe and trusted, then do **not** install. Do not install any [OS] Octal Systems plugins, mods, etc that do not come from trusted sources like Steam, Github or Nexus, from the official Octal System's account. Refer to [trusted-sources](https://github.com/octalsystems/trusted-sources) for specific platform accounts.
-
+Plugins are code that runs inside Space Engineers 2 with the **same** access to your PC as **any program**. Unless you are absolutely certain that the underlying code of the plugin is safe and trusted, then do **not** install. Do not install any [OS] Octal Systems plugins, mods, etc that do not come from github.
 
 OS-Hub is not signed, so Windows may warn about it the first time.
 
 ## Installation
 
-1. Unzip the release zip
+1. Extract the contents of the release zip
 2. Open `OS-Hub.exe`. [OS] plugins are **disabled** by default
-3. Enable any preferred [OS] plugins, or add some community plugins if preferred. A list of enabled plugins will appear in the right window.
-4. When ready, press **Launch**. Steam will prompt you to approve launching Space Engineers 2 with the desired plugins added/enabled.
+3. Enable any desired [OS] plugins, or add some community plugins if preferred. A list of all enabled plugins will appear in the right window.
+4. When ready, press **Launch**. Steam will prompt you to approve launching Space Engineers 2 with the selected plugins added/enabled.
 
 **Nothing happens after Launch** 
 Check to see if Steam is waiting for that prompt to be accepted.
@@ -25,6 +24,8 @@ Check to see if Steam is waiting for that prompt to be accepted.
 **Add a plugin:** drop its DLL, zip or folder on the window, or press **Add plugin**. Adding one you already
 have replaces it and keeps your settings files unless the new copy brings its own.
 **Remove one:** press **Open** under Plugins folder and delete its folder.
+
+**NOTE:** OS-Hub does not check for plugin compatibility between [OS] content and third-party.
 
 Also in the window:
 
